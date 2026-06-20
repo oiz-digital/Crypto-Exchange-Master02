@@ -17,8 +17,8 @@ const TYPE_COLORS: Record<string, string> = {
 export default function AnnouncementsPage() {
   const { data: announcements, isLoading } = useGetAnnouncements();
 
-  const active = announcements?.filter((a) => a.isActive) ?? [];
-  const inactive = announcements?.filter((a) => !a.isActive) ?? [];
+  const active = announcements?.filter((a) => a.active) ?? [];
+  const inactive = announcements?.filter((a) => !a.active) ?? [];
 
   return (
     <AppLayout>

@@ -30,7 +30,7 @@ export default function LandingPage() {
   const { data: tickers, isLoading: tickersLoading } = useGetMarketTickers({ limit: 8 });
   const { data: announcements } = useGetAnnouncements();
 
-  const activeAnnouncement = announcements?.find((a) => a.isActive);
+  const activeAnnouncement = announcements?.find((a) => a.active);
 
   return (
     <div className="min-h-screen bg-background">

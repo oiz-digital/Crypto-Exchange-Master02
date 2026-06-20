@@ -1,5 +1,6 @@
 import app from "./app.js";
 import { logger } from "./lib/logger.js";
+import { ensureExtensions } from "@workspace/db/extensions";
 import { startRedisServer } from "./lib/queue/redis.js";
 import { initQueue, closeQueue } from "./lib/queue/index.js";
 import { startNotificationWorker, stopNotificationWorker } from "./workers/notification.worker.js";
@@ -20,11 +21,18 @@ if (Number.isNaN(port) || port <= 0) {
 }
 
 async function main() {
-  // 1. Start embedded Redis server (dev convenience — swap for external Redis URL in prod)
+  // 1. Ensure required PostgreSQL extensions are present (pgcrypto, uuid-ossp)
+  try {
+    await ensureExtensions();
+  } catch (err) {
+    logger.warn({ err }, "Could not ensure DB extensions — UUIDs will still work on PG 13+ without pgcrypto");
+  }
+
+  // 2. Start embedded Redis server (dev convenience — swap for external Redis URL in prod)
   logger.info("Starting Redis server...");
   await startRedisServer();
 
-  // 2. Connect queue provider (BullMQ by default, switch via QUEUE_PROVIDER env)
+  // 3. Connect queue provider (BullMQ by default, switch via QUEUE_PROVIDER env)
   try {
     await initQueue();
     logger.info("Queue provider initialized");
@@ -32,7 +40,7 @@ async function main() {
     logger.error({ err }, "Queue init failed — continuing without queue (jobs will be dropped)");
   }
 
-  // 3. Start job workers
+  // 4. Start job workers
   try {
     startNotificationWorker();
     startEmailWorker();
@@ -43,7 +51,7 @@ async function main() {
     logger.error({ err }, "Failed to start workers — continuing without workers");
   }
 
-  // 4. Start HTTP server
+  // 5. Start HTTP server
   const server = app.listen(port, (err?: Error) => {
     if (err) {
       logger.error({ err }, "Error listening on port");
@@ -52,7 +60,7 @@ async function main() {
     logger.info({ port }, "Server listening");
   });
 
-  // 5. Graceful shutdown
+  // 6. Graceful shutdown
   async function shutdown(signal: string) {
     logger.info({ signal }, "Shutting down...");
     server.close(async () => {

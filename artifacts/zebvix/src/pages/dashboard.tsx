@@ -39,7 +39,7 @@ export default function DashboardPage() {
   const markAllRead = useMarkAllNotificationsRead();
 
   const unreadNotifs = notifications?.filter((n) => !n.read) ?? [];
-  const activeAnnouncements = announcements?.filter((a) => a.isActive) ?? [];
+  const activeAnnouncements = announcements?.filter((a) => a.active) ?? [];
 
   function handleMarkAllRead() {
     markAllRead.mutate(undefined, {
