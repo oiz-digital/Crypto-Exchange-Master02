@@ -13,26 +13,29 @@ interface BinanceTicker {
   volume: string;
   quoteVolume: string;
   openPrice: string;
+  count?: number;
 }
 
-interface MarketTicker {
+interface NormalizedTicker {
   symbol: string;
   baseAsset: string;
   quoteAsset: string;
-  price: number;
-  priceChange: number;
-  priceChangePercent: number;
-  high24h: number;
-  low24h: number;
-  volume24h: number;
-  quoteVolume24h: number;
+  lastPrice: string;
+  priceChange: string;
+  priceChangePercent: string;
+  highPrice: string;
+  lowPrice: string;
+  volume: string;
+  quoteVolume: string;
+  openPrice: string;
+  count: number;
 }
 
-let tickerCache: MarketTicker[] = [];
+let tickerCache: NormalizedTicker[] = [];
 let cacheTime = 0;
 const CACHE_TTL = 30000;
 
-async function fetchBinanceTickers(): Promise<MarketTicker[]> {
+async function fetchBinanceTickers(): Promise<NormalizedTicker[]> {
   if (Date.now() - cacheTime < CACHE_TTL && tickerCache.length > 0) {
     return tickerCache;
   }
@@ -40,20 +43,29 @@ async function fetchBinanceTickers(): Promise<MarketTicker[]> {
   if (!resp.ok) throw new Error("Binance API error");
   const data = (await resp.json()) as BinanceTicker[];
   const usdt = data
-    .filter((t) => t.symbol.endsWith("USDT") && !t.symbol.includes("DOWN") && !t.symbol.includes("UP") && !t.symbol.includes("BEAR") && !t.symbol.includes("BULL"))
+    .filter(
+      (t) =>
+        t.symbol.endsWith("USDT") &&
+        !t.symbol.includes("DOWN") &&
+        !t.symbol.includes("UP") &&
+        !t.symbol.includes("BEAR") &&
+        !t.symbol.includes("BULL")
+    )
     .map((t) => {
       const base = t.symbol.replace("USDT", "");
       return {
         symbol: t.symbol,
         baseAsset: base,
         quoteAsset: "USDT",
-        price: parseFloat(t.lastPrice),
-        priceChange: parseFloat(t.priceChange),
-        priceChangePercent: parseFloat(t.priceChangePercent),
-        high24h: parseFloat(t.highPrice),
-        low24h: parseFloat(t.lowPrice),
-        volume24h: parseFloat(t.volume),
-        quoteVolume24h: parseFloat(t.quoteVolume),
+        lastPrice: t.lastPrice,
+        priceChange: t.priceChange,
+        priceChangePercent: t.priceChangePercent,
+        highPrice: t.highPrice,
+        lowPrice: t.lowPrice,
+        volume: t.volume,
+        quoteVolume: t.quoteVolume,
+        openPrice: t.openPrice,
+        count: t.count ?? 0,
       };
     });
   tickerCache = usdt;
@@ -75,7 +87,9 @@ router.get("/v1/market/gainers", async (req: Request, res: Response) => {
   try {
     const tickers = await fetchBinanceTickers();
     const limit = parseInt(String(req.query.limit ?? "10"));
-    const gainers = [...tickers].sort((a, b) => b.priceChangePercent - a.priceChangePercent).slice(0, limit);
+    const gainers = [...tickers]
+      .sort((a, b) => parseFloat(b.priceChangePercent) - parseFloat(a.priceChangePercent))
+      .slice(0, limit);
     res.json(gainers);
   } catch {
     res.status(500).json({ error: "Failed to fetch market data" });
@@ -86,7 +100,9 @@ router.get("/v1/market/losers", async (req: Request, res: Response) => {
   try {
     const tickers = await fetchBinanceTickers();
     const limit = parseInt(String(req.query.limit ?? "10"));
-    const losers = [...tickers].sort((a, b) => a.priceChangePercent - b.priceChangePercent).slice(0, limit);
+    const losers = [...tickers]
+      .sort((a, b) => parseFloat(a.priceChangePercent) - parseFloat(b.priceChangePercent))
+      .slice(0, limit);
     res.json(losers);
   } catch {
     res.status(500).json({ error: "Failed to fetch market data" });
@@ -96,7 +112,9 @@ router.get("/v1/market/losers", async (req: Request, res: Response) => {
 router.get("/v1/market/trending", async (req: Request, res: Response) => {
   try {
     const tickers = await fetchBinanceTickers();
-    const trending = [...tickers].sort((a, b) => b.quoteVolume24h - a.quoteVolume24h).slice(0, 10);
+    const trending = [...tickers]
+      .sort((a, b) => parseFloat(b.quoteVolume) - parseFloat(a.quoteVolume))
+      .slice(0, 10);
     res.json(trending);
   } catch {
     res.status(500).json({ error: "Failed to fetch market data" });
@@ -107,7 +125,7 @@ router.get("/v1/market/ticker/:symbol", async (req: Request, res: Response) => {
   try {
     const tickers = await fetchBinanceTickers();
     const symbol = (req.params.symbol as string).toUpperCase();
-    const ticker = tickers.find((t) => t.symbol === symbol || t.baseAsset === symbol);
+    const ticker = tickers.find((t) => t.symbol === symbol || t.symbol === symbol + "USDT" || t.baseAsset === symbol);
     if (!ticker) {
       res.status(404).json({ error: "Ticker not found" });
       return;
@@ -121,22 +139,35 @@ router.get("/v1/market/ticker/:symbol", async (req: Request, res: Response) => {
 router.get("/v1/market/overview", async (req: Request, res: Response) => {
   try {
     const tickers = await fetchBinanceTickers();
-    const totalMarketCap = tickers.reduce((s, t) => s + t.price * t.volume24h, 0);
-    const totalVolume24h = tickers.reduce((s, t) => s + t.quoteVolume24h, 0);
-    const gainers = tickers.filter((t) => t.priceChangePercent > 0).length;
-    const losers = tickers.filter((t) => t.priceChangePercent < 0).length;
+    const totalVolume24h = tickers.reduce((s, t) => s + parseFloat(t.quoteVolume), 0);
+
     const btc = tickers.find((t) => t.symbol === "BTCUSDT");
-    const eth = tickers.find((t) => t.symbol === "ETHUSDT");
+    const btcVol = btc ? parseFloat(btc.quoteVolume) : 0;
+    const btcDominance = totalVolume24h > 0 ? ((btcVol / totalVolume24h) * 100).toFixed(2) : "0";
+
+    const gainersCount = tickers.filter((t) => parseFloat(t.priceChangePercent) > 0).length;
+    const losersCount = tickers.filter((t) => parseFloat(t.priceChangePercent) < 0).length;
+
+    let marketSentiment: "bullish" | "bearish" | "neutral";
+    const ratio = gainersCount / (gainersCount + losersCount);
+    if (ratio > 0.55) marketSentiment = "bullish";
+    else if (ratio < 0.45) marketSentiment = "bearish";
+    else marketSentiment = "neutral";
+
+    const topGainers = [...tickers]
+      .sort((a, b) => parseFloat(b.priceChangePercent) - parseFloat(a.priceChangePercent))
+      .slice(0, 5);
+    const topLosers = [...tickers]
+      .sort((a, b) => parseFloat(a.priceChangePercent) - parseFloat(b.priceChangePercent))
+      .slice(0, 5);
+
     res.json({
-      totalMarketCap,
-      totalVolume24h,
-      gainersCount: gainers,
-      losersCount: losers,
-      btcPrice: btc?.price ?? 0,
-      ethPrice: eth?.price ?? 0,
-      btcChange: btc?.priceChangePercent ?? 0,
-      ethChange: eth?.priceChangePercent ?? 0,
-      totalCoins: tickers.length,
+      totalMarkets: tickers.length,
+      totalVolume24h: totalVolume24h.toFixed(2),
+      btcDominance,
+      marketSentiment,
+      topGainers,
+      topLosers,
     });
   } catch {
     res.status(500).json({ error: "Failed to fetch market overview" });

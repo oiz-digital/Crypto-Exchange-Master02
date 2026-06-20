@@ -1,0 +1,442 @@
+# Zebvix Exchange V1 - Phase 2 (Backend Foundation & Authentication)
+
+Continue from the existing Zebvix project. Do not recreate the project. Extend the existing architecture.
+
+## Goal
+
+Implement a production-ready backend foundation for Zebvix Exchange V1.
+
+Do NOT implement trading engine, wallets, deposits, withdrawals, AI trading, futures, P2P, staking, or blockchain yet.
+
+Focus only on backend infrastructure, authentication, admin configuration, and system management.
+
+---
+
+# Database
+
+Use PostgreSQL with Drizzle ORM.
+
+Create normalized database tables.
+
+Include:
+
+* users
+* roles
+* permissions
+* role_permissions
+* user_roles
+* sessions
+* refresh_tokens
+* email_otps
+* mobile_otps
+* notifications
+* system_settings
+* exchange_settings
+* smtp_settings
+* sms_settings
+* api_settings
+* branding_settings
+* maintenance_settings
+* audit_logs
+* login_history
+* announcements
+* banners
+
+Every table must include:
+
+* id (UUID)
+* created_at
+* updated_at
+* deleted_at (Soft Delete)
+* created_by
+* updated_by
+
+Use proper indexes and foreign keys.
+
+---
+
+# Authentication
+
+Implement:
+
+* Register
+* Login
+* Logout
+* Refresh Token
+* Forgot Password
+* Reset Password
+* Email OTP
+* Mobile OTP
+* Verify Email
+* Verify Mobile
+* Session Management
+* Remember Me
+
+Password hashing:
+
+Argon2
+
+JWT Access Token
+
+JWT Refresh Token
+
+HttpOnly Secure Cookies
+
+Rate Limiting
+
+Account Lock after failed login attempts.
+
+---
+
+# User Management
+
+Profile
+
+Update Profile
+
+Avatar Upload
+
+Language
+
+Theme
+
+Timezone
+
+Notification Preferences
+
+Device Sessions
+
+Login History
+
+---
+
+# Admin Authentication
+
+Separate admin login.
+
+Separate admin JWT.
+
+Separate admin permissions.
+
+No shared authentication with user.
+
+---
+
+# Admin Settings Engine
+
+Everything configurable from Admin Panel.
+
+Exchange
+
+SMTP
+
+SMS
+
+Branding
+
+SEO
+
+API
+
+Security
+
+Maintenance
+
+Feature Flags
+
+General Settings
+
+All values stored in database.
+
+Never hardcode configuration.
+
+---
+
+# SMTP Module
+
+Support Hostinger SMTP.
+
+Admin can:
+
+* Save SMTP
+* Update SMTP
+* Test SMTP
+* Enable/Disable SMTP
+
+Email templates:
+
+* Registration OTP
+* Login OTP
+* Forgot Password
+* Welcome Email
+* Security Alert
+
+---
+
+# SMS Module
+
+Admin can configure:
+
+* Provider
+* API URL
+* API Key
+* API Secret
+* Sender ID
+* OTP Length
+* OTP Expiry
+* Retry Limit
+
+Support future providers.
+
+---
+
+# Branding Module
+
+Logo
+
+Dark Logo
+
+Light Logo
+
+Favicon
+
+Loader
+
+Primary Color
+
+Secondary Color
+
+Theme
+
+Exchange Name
+
+Support Email
+
+Support Phone
+
+Social Links
+
+Editable from Admin.
+
+---
+
+# Feature Flags
+
+Store every feature in database.
+
+Examples:
+
+spot_enabled
+
+wallet_enabled
+
+deposit_enabled
+
+withdraw_enabled
+
+kyc_enabled
+
+referral_enabled
+
+earn_enabled
+
+future_enabled
+
+p2p_enabled
+
+launchpad_enabled
+
+copy_trading_enabled
+
+ai_trading_enabled
+
+Admin can enable or disable instantly.
+
+---
+
+# RBAC
+
+Implement enterprise Role Based Access Control.
+
+Roles:
+
+Super Admin
+
+Admin
+
+Support
+
+Finance
+
+Compliance
+
+Marketing
+
+Moderator
+
+Viewer
+
+Permissions stored in database.
+
+Middleware checks permissions automatically.
+
+---
+
+# Notifications
+
+Store notifications in database.
+
+Support:
+
+Email
+
+SMS
+
+Push (placeholder)
+
+In-App
+
+Read / Unread
+
+Pagination
+
+---
+
+# Audit Logs
+
+Track:
+
+Login
+
+Logout
+
+Settings Changes
+
+User Updates
+
+Admin Actions
+
+Store:
+
+IP
+
+Browser
+
+OS
+
+Country
+
+Time
+
+Action
+
+---
+
+# REST API
+
+Implement:
+
+/api/v1/auth
+
+/api/v1/user
+
+/api/v1/profile
+
+/api/v1/settings
+
+/api/v1/system
+
+/api/v1/admin
+
+/api/v1/notifications
+
+Use consistent response format:
+
+{
+"success": true,
+"message": "Success",
+"data": {},
+"errors": null
+}
+
+---
+
+# Validation
+
+Use Zod.
+
+Validate every request.
+
+Return proper HTTP status codes.
+
+---
+
+# Error Handling
+
+Global error handler.
+
+Centralized logger.
+
+No unhandled exceptions.
+
+---
+
+# API Documentation
+
+Generate Swagger automatically.
+
+Document every endpoint.
+
+---
+
+# Security
+
+Helmet
+
+CORS
+
+Rate Limiter
+
+Compression
+
+Input Sanitization
+
+SQL Injection Protection
+
+XSS Protection
+
+CSRF Ready
+
+Secure Cookies
+
+---
+
+# Code Quality
+
+Strict TypeScript
+
+Clean Architecture
+
+Repository Pattern
+
+Service Layer
+
+Dependency Injection Ready
+
+Reusable Components
+
+No duplicate code.
+
+---
+
+# Deliverables
+
+* Working authentication APIs
+* Working admin authentication
+* Working settings system
+* Working database schema
+* Drizzle migrations
+* Seed script
+* Swagger documentation
+* Clean folder structure
+* Production-ready backend foundation ready for future Spot Trading, Wallets, Binance Integration, AI Trading, and Blockchain modules.

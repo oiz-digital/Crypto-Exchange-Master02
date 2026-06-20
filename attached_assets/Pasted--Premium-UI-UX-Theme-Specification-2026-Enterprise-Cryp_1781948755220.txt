@@ -1,0 +1,439 @@
+# Premium UI / UX Theme Specification (2026 Enterprise Crypto Exchange)
+
+Design the entire Zebvix ecosystem with a premium, luxury, enterprise-grade design language that rivals Binance, Bybit, OKX, Coinbase, Kraken, and Crypto.com while maintaining a unique Zebvix identity.
+
+This should feel like a modern fintech product built in 2026.
+
+## Design Philosophy
+
+* Premium
+* Luxury
+* Minimal
+* Professional
+* Clean
+* Enterprise
+* Fast
+* Trustworthy
+* Elegant
+* High-end Fintech
+
+Avoid cheap gradients, oversized icons, cartoon graphics, or cluttered layouts.
+
+Every screen should look polished and investor-ready.
+
+---
+
+# Dark Theme (Primary)
+
+Background
+
+Primary Background: `#020617`
+
+Secondary Background: `#0F172A`
+
+Card Background: `rgba(15,23,42,0.75)`
+
+Glass Blur: 24px
+
+Border: `rgba(255,255,255,0.08)`
+
+Text Primary: `#FFFFFF`
+
+Text Secondary: `#94A3B8`
+
+Success: `#22C55E`
+
+Danger: `#EF4444`
+
+Warning: `#F59E0B`
+
+Info: `#3B82F6`
+
+Accent: `#2563EB`
+
+---
+
+# Light Theme
+
+Background: `#F8FAFC`
+
+Card: `#FFFFFF`
+
+Border: `#E2E8F0`
+
+Primary Text: `#0F172A`
+
+Secondary Text: `#64748B`
+
+Accent Blue: `#2563EB`
+
+Success: `#16A34A`
+
+Danger: `#DC2626`
+
+Warning: `#D97706`
+
+---
+
+# Premium Accent Colors
+
+Primary Blue
+`#2563EB`
+
+Electric Cyan
+`#06B6D4`
+
+Royal Gold
+`#FBBF24`
+
+Emerald
+`#10B981`
+
+Ruby
+`#EF4444`
+
+Use colors sparingly.
+
+The interface should remain elegant.
+
+---
+
+# Typography
+
+Font Family
+
+Inter
+
+Space Grotesk
+
+IBM Plex Sans
+
+Weight
+
+400
+
+500
+
+600
+
+700
+
+800
+
+Large headings should have generous spacing.
+
+Readable financial UI.
+
+---
+
+# Cards
+
+Rounded 20px
+
+Glassmorphism
+
+Soft Shadow
+
+Backdrop Blur
+
+Smooth Hover Animation
+
+Premium Borders
+
+Floating Effect
+
+---
+
+# Buttons
+
+Large
+
+Rounded
+
+Animated
+
+Soft Glow
+
+Gradient Hover
+
+Ripple Effect
+
+Loading State
+
+Disabled State
+
+Professional Icons
+
+---
+
+# Navigation
+
+Floating Navigation
+
+Glass Effect
+
+Animated Active Indicator
+
+Micro Animations
+
+Smooth Page Transition
+
+Responsive
+
+---
+
+# Sidebar
+
+Collapsible
+
+Premium Icons
+
+Modern Hover Effects
+
+Section Divider
+
+Workspace Style Layout
+
+Professional Dashboard Feel
+
+---
+
+# Dashboard
+
+Premium Portfolio Card
+
+Animated Balance Counter
+
+Market Overview
+
+Top Gainers
+
+Top Losers
+
+Watchlist
+
+News
+
+Announcements
+
+Quick Actions
+
+Beautiful Widgets
+
+Live Market Cards
+
+Everything perfectly aligned.
+
+---
+
+# Tables
+
+Rounded
+
+Sticky Header
+
+Search
+
+Filter
+
+Column Resize Ready
+
+Pagination
+
+Hover Animation
+
+Status Badge
+
+Responsive
+
+---
+
+# Charts
+
+TradingView Style
+
+Premium Grid
+
+Smooth Animation
+
+Professional Crosshair
+
+Modern Tooltip
+
+Rounded Controls
+
+Dark & Light Support
+
+---
+
+# Forms
+
+Floating Labels
+
+Animated Validation
+
+Premium Inputs
+
+Password Strength Indicator
+
+OTP Inputs
+
+Professional Dropdowns
+
+Modern Date Picker
+
+---
+
+# Authentication Pages
+
+Luxury Background
+
+Glass Login Card
+
+Animated Illustration
+
+Animated Logo
+
+Soft Blur
+
+Professional Branding
+
+Modern Footer
+
+Responsive
+
+---
+
+# Landing Page
+
+Animated Hero
+
+Live BTC Price
+
+Live ETH Price
+
+Trending Coins
+
+Top Gainers
+
+Top Losers
+
+Security Section
+
+Features
+
+Roadmap
+
+Statistics
+
+Testimonials Placeholder
+
+Partners Placeholder
+
+Download App Section
+
+FAQ
+
+Premium Footer
+
+Everything fully responsive.
+
+---
+
+# Animations
+
+Framer Motion
+
+Fade
+
+Slide
+
+Scale
+
+Floating Cards
+
+Counter Animation
+
+Loading Skeleton
+
+Smooth Theme Transition
+
+Page Transition
+
+Micro Interactions
+
+Hover Elevation
+
+Never use excessive animation.
+
+Everything should feel smooth and premium.
+
+---
+
+# Icons
+
+Lucide Icons
+
+Modern Thin Line Icons
+
+Consistent Size
+
+Premium Spacing
+
+---
+
+# Professional UI Components
+
+Glass Cards
+
+Metric Cards
+
+Analytics Widgets
+
+Notification Drawer
+
+Search Command Palette
+
+Floating Action Button
+
+Theme Switcher
+
+Modern Modal
+
+Drawer
+
+Toast Notifications
+
+Premium Empty States
+
+Skeleton Loaders
+
+Status Chips
+
+Badges
+
+Advanced Dropdown
+
+Context Menu
+
+---
+
+# Responsive Design
+
+Desktop
+
+Laptop
+
+Tablet
+
+Mobile
+
+Ultra-wide Monitor
+
+Perfect spacing on every screen.
+
+---
+
+# Final Design Goal
+
+The Zebvix UI must instantly convey trust, security, premium quality, and professionalism. Every page should feel like a top-tier global crypto exchange with flawless spacing, elegant typography, subtle glassmorphism, smooth animations, and a refined fintech aesthetic suitable for enterprise users and institutional investors.
