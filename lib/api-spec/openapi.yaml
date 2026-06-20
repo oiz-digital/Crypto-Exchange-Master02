@@ -2,14 +2,27 @@ openapi: 3.1.0
 info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
-  version: 0.1.0
-  description: API specification
+  version: 1.0.0
+  description: Zebvix Crypto Exchange API V1
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: user
+    description: User profile operations
+  - name: market
+    description: Market data operations
+  - name: settings
+    description: Exchange settings
+  - name: admin
+    description: Admin panel operations
+  - name: notifications
+    description: Notifications
+
 paths:
   /healthz:
     get:
@@ -24,7 +37,945 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ── Auth ──────────────────────────────────────────────────────────────────
+  /v1/auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: User registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /v1/auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login with email or phone
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /v1/auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout current session
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /v1/auth/refresh:
+    post:
+      operationId: refreshToken
+      tags: [auth]
+      summary: Refresh access token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshTokenInput"
+      responses:
+        "200":
+          description: New tokens issued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenPair"
+        "401":
+          description: Invalid refresh token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /v1/auth/forgot-password:
+    post:
+      operationId: forgotPassword
+      tags: [auth]
+      summary: Send password reset email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForgotPasswordInput"
+      responses:
+        "200":
+          description: Reset email sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /v1/auth/reset-password:
+    post:
+      operationId: resetPassword
+      tags: [auth]
+      summary: Reset password with token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetPasswordInput"
+      responses:
+        "200":
+          description: Password reset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /v1/auth/verify-otp:
+    post:
+      operationId: verifyOtp
+      tags: [auth]
+      summary: Verify OTP code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OtpVerifyInput"
+      responses:
+        "200":
+          description: OTP verified
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "400":
+          description: Invalid or expired OTP
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /v1/auth/resend-otp:
+    post:
+      operationId: resendOtp
+      tags: [auth]
+      summary: Resend OTP code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResendOtpInput"
+      responses:
+        "200":
+          description: OTP resent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  # ── User / Profile ────────────────────────────────────────────────────────
+  /v1/user/me:
+    get:
+      operationId: getMe
+      tags: [user]
+      summary: Get current user profile
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /v1/user/profile:
+    patch:
+      operationId: updateProfile
+      tags: [user]
+      summary: Update user profile
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileUpdate"
+      responses:
+        "200":
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /v1/user/change-password:
+    post:
+      operationId: changePassword
+      tags: [user]
+      summary: Change user password
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordInput"
+      responses:
+        "200":
+          description: Password changed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  # ── Market ─────────────────────────────────────────────────────────────────
+  /v1/market/tickers:
+    get:
+      operationId: getMarketTickers
+      tags: [market]
+      summary: Get all market tickers
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Market tickers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MarketTicker"
+
+  /v1/market/gainers:
+    get:
+      operationId: getTopGainers
+      tags: [market]
+      summary: Get top gaining coins (24h)
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Top gainers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MarketTicker"
+
+  /v1/market/losers:
+    get:
+      operationId: getTopLosers
+      tags: [market]
+      summary: Get top losing coins (24h)
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Top losers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MarketTicker"
+
+  /v1/market/trending:
+    get:
+      operationId: getTrendingCoins
+      tags: [market]
+      summary: Get trending coins
+      responses:
+        "200":
+          description: Trending coins
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MarketTicker"
+
+  /v1/market/ticker/{symbol}:
+    get:
+      operationId: getTicker
+      tags: [market]
+      summary: Get single ticker data
+      parameters:
+        - in: path
+          name: symbol
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Ticker data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketTicker"
+
+  /v1/market/overview:
+    get:
+      operationId: getMarketOverview
+      tags: [market]
+      summary: Get market overview stats
+      responses:
+        "200":
+          description: Market overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketOverview"
+
+  # ── Settings ───────────────────────────────────────────────────────────────
+  /v1/settings/general:
+    get:
+      operationId: getGeneralSettings
+      tags: [settings]
+      summary: Get general exchange settings
+      responses:
+        "200":
+          description: General settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneralSettings"
+    patch:
+      operationId: updateGeneralSettings
+      tags: [settings]
+      summary: Update general exchange settings
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GeneralSettingsUpdate"
+      responses:
+        "200":
+          description: Settings updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneralSettings"
+
+  /v1/settings/security:
+    get:
+      operationId: getSecuritySettings
+      tags: [settings]
+      summary: Get security settings
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Security settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SecuritySettings"
+    patch:
+      operationId: updateSecuritySettings
+      tags: [settings]
+      summary: Update security settings
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SecuritySettingsUpdate"
+      responses:
+        "200":
+          description: Settings updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SecuritySettings"
+
+  /v1/settings/email:
+    get:
+      operationId: getEmailSettings
+      tags: [settings]
+      summary: Get email/SMTP settings
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Email settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailSettings"
+    patch:
+      operationId: updateEmailSettings
+      tags: [settings]
+      summary: Update email/SMTP settings
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailSettingsUpdate"
+      responses:
+        "200":
+          description: Settings updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailSettings"
+
+  /v1/settings/email/test:
+    post:
+      operationId: testEmailSettings
+      tags: [settings]
+      summary: Send a test email
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TestEmailInput"
+      responses:
+        "200":
+          description: Test email sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /v1/settings/sms:
+    get:
+      operationId: getSmsSettings
+      tags: [settings]
+      summary: Get SMS/OTP provider settings
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: SMS settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SmsSettings"
+    patch:
+      operationId: updateSmsSettings
+      tags: [settings]
+      summary: Update SMS/OTP provider settings
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SmsSettingsUpdate"
+      responses:
+        "200":
+          description: Settings updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SmsSettings"
+
+  /v1/settings/sms/test:
+    post:
+      operationId: testSmsSettings
+      tags: [settings]
+      summary: Send a test SMS
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TestSmsInput"
+      responses:
+        "200":
+          description: Test SMS sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /v1/settings/api:
+    get:
+      operationId: getApiSettings
+      tags: [settings]
+      summary: Get API configuration settings
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: API settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSettings"
+    patch:
+      operationId: updateApiSettings
+      tags: [settings]
+      summary: Update API configuration settings
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApiSettingsUpdate"
+      responses:
+        "200":
+          description: Settings updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSettings"
+
+  /v1/settings/branding:
+    get:
+      operationId: getBrandingSettings
+      tags: [settings]
+      summary: Get branding settings
+      responses:
+        "200":
+          description: Branding settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BrandingSettings"
+    patch:
+      operationId: updateBrandingSettings
+      tags: [settings]
+      summary: Update branding settings
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BrandingSettingsUpdate"
+      responses:
+        "200":
+          description: Settings updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BrandingSettings"
+
+  # ── Notifications ──────────────────────────────────────────────────────────
+  /v1/notifications:
+    get:
+      operationId: getNotifications
+      tags: [notifications]
+      summary: Get user notifications
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+        - in: query
+          name: offset
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Notifications list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+
+  /v1/notifications/{id}/read:
+    patch:
+      operationId: markNotificationRead
+      tags: [notifications]
+      summary: Mark notification as read
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Notification marked as read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /v1/notifications/read-all:
+    patch:
+      operationId: markAllNotificationsRead
+      tags: [notifications]
+      summary: Mark all notifications as read
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: All notifications marked as read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  # ── Admin ──────────────────────────────────────────────────────────────────
+  /v1/admin/users:
+    get:
+      operationId: adminGetUsers
+      tags: [admin]
+      summary: List all users
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+        - in: query
+          name: offset
+          schema:
+            type: integer
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: status
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Users list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUsersResponse"
+
+  /v1/admin/users/{id}:
+    get:
+      operationId: adminGetUser
+      tags: [admin]
+      summary: Get a user by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "404":
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: adminUpdateUser
+      tags: [admin]
+      summary: Update a user (admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminUserUpdate"
+      responses:
+        "200":
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /v1/admin/users/{id}/ban:
+    post:
+      operationId: adminBanUser
+      tags: [admin]
+      summary: Ban a user
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User banned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /v1/admin/users/{id}/unban:
+    post:
+      operationId: adminUnbanUser
+      tags: [admin]
+      summary: Unban a user
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User unbanned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /v1/admin/dashboard:
+    get:
+      operationId: adminGetDashboard
+      tags: [admin]
+      summary: Get admin dashboard summary
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminDashboard"
+
+  /v1/admin/system-health:
+    get:
+      operationId: adminGetSystemHealth
+      tags: [admin]
+      summary: Get system health status
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: System health
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SystemHealth"
+
+  /v1/admin/logs:
+    get:
+      operationId: adminGetLogs
+      tags: [admin]
+      summary: Get system audit logs
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+        - in: query
+          name: offset
+          schema:
+            type: integer
+        - in: query
+          name: level
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Audit logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditLog"
+
+  /v1/admin/announcements:
+    get:
+      operationId: adminGetAnnouncements
+      tags: [admin]
+      summary: Get all announcements
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Announcements list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Announcement"
+    post:
+      operationId: adminCreateAnnouncement
+      tags: [admin]
+      summary: Create an announcement
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnnouncementInput"
+      responses:
+        "201":
+          description: Announcement created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Announcement"
+
+  /v1/admin/announcements/{id}:
+    patch:
+      operationId: adminUpdateAnnouncement
+      tags: [admin]
+      summary: Update an announcement
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnnouncementUpdate"
+      responses:
+        "200":
+          description: Announcement updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Announcement"
+    delete:
+      operationId: adminDeleteAnnouncement
+      tags: [admin]
+      summary: Delete an announcement
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /v1/announcements:
+    get:
+      operationId: getAnnouncements
+      tags: [notifications]
+      summary: Get active announcements (public)
+      responses:
+        "200":
+          description: Active announcements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Announcement"
+
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
   schemas:
     HealthStatus:
       type: object
@@ -34,3 +985,923 @@ components:
       required:
         - status
 
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+        - message
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        errors:
+          type: ["object", "null"]
+      required:
+        - success
+        - message
+
+    TokenPair:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        expiresIn:
+          type: integer
+      required:
+        - accessToken
+        - refreshToken
+        - expiresIn
+
+    AuthResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+      required:
+        - accessToken
+        - refreshToken
+        - user
+
+    RegisterInput:
+      type: object
+      required:
+        - email
+        - password
+        - firstName
+        - lastName
+      properties:
+        email:
+          type: string
+          format: email
+        phone:
+          type: ["string", "null"]
+        password:
+          type: string
+          minLength: 8
+        firstName:
+          type: string
+        lastName:
+          type: string
+        referralCode:
+          type: ["string", "null"]
+
+    LoginInput:
+      type: object
+      required:
+        - identifier
+        - password
+      properties:
+        identifier:
+          type: string
+          description: Email or phone number
+        password:
+          type: string
+        rememberMe:
+          type: boolean
+
+    RefreshTokenInput:
+      type: object
+      required:
+        - refreshToken
+      properties:
+        refreshToken:
+          type: string
+
+    ForgotPasswordInput:
+      type: object
+      required:
+        - email
+      properties:
+        email:
+          type: string
+          format: email
+
+    ResetPasswordInput:
+      type: object
+      required:
+        - token
+        - password
+      properties:
+        token:
+          type: string
+        password:
+          type: string
+          minLength: 8
+
+    OtpVerifyInput:
+      type: object
+      required:
+        - identifier
+        - otp
+        - type
+      properties:
+        identifier:
+          type: string
+        otp:
+          type: string
+        type:
+          type: string
+          enum: [email, phone, login, register]
+
+    ResendOtpInput:
+      type: object
+      required:
+        - identifier
+        - type
+      properties:
+        identifier:
+          type: string
+        type:
+          type: string
+          enum: [email, phone, login, register]
+
+    ChangePasswordInput:
+      type: object
+      required:
+        - currentPassword
+        - newPassword
+      properties:
+        currentPassword:
+          type: string
+        newPassword:
+          type: string
+          minLength: 8
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        phone:
+          type: ["string", "null"]
+        firstName:
+          type: string
+        lastName:
+          type: string
+        role:
+          type: string
+          enum: [user, admin, superadmin]
+        status:
+          type: string
+          enum: [active, banned, pending, suspended]
+        emailVerified:
+          type: boolean
+        phoneVerified:
+          type: boolean
+        kycStatus:
+          type: string
+          enum: [none, pending, verified, rejected]
+        avatar:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - email
+        - firstName
+        - lastName
+        - role
+        - status
+        - emailVerified
+        - phoneVerified
+        - kycStatus
+        - createdAt
+        - updatedAt
+
+    ProfileUpdate:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type: string
+        avatar:
+          type: string
+
+    MarketTicker:
+      type: object
+      properties:
+        symbol:
+          type: string
+        baseAsset:
+          type: string
+        quoteAsset:
+          type: string
+        lastPrice:
+          type: string
+        priceChange:
+          type: string
+        priceChangePercent:
+          type: string
+        highPrice:
+          type: string
+        lowPrice:
+          type: string
+        volume:
+          type: string
+        quoteVolume:
+          type: string
+        openPrice:
+          type: string
+        count:
+          type: integer
+      required:
+        - symbol
+        - baseAsset
+        - quoteAsset
+        - lastPrice
+        - priceChange
+        - priceChangePercent
+        - highPrice
+        - lowPrice
+        - volume
+        - quoteVolume
+
+    MarketOverview:
+      type: object
+      properties:
+        totalMarkets:
+          type: integer
+        totalVolume24h:
+          type: string
+        btcDominance:
+          type: string
+        marketSentiment:
+          type: string
+          enum: [bullish, bearish, neutral]
+        topGainers:
+          type: array
+          items:
+            $ref: "#/components/schemas/MarketTicker"
+        topLosers:
+          type: array
+          items:
+            $ref: "#/components/schemas/MarketTicker"
+      required:
+        - totalMarkets
+        - totalVolume24h
+        - btcDominance
+        - marketSentiment
+        - topGainers
+        - topLosers
+
+    GeneralSettings:
+      type: object
+      properties:
+        exchangeName:
+          type: string
+        exchangeLogo:
+          type: ["string", "null"]
+        exchangeDescription:
+          type: ["string", "null"]
+        websiteUrl:
+          type: ["string", "null"]
+        supportEmail:
+          type: ["string", "null"]
+        supportPhone:
+          type: ["string", "null"]
+        timezone:
+          type: string
+        defaultLanguage:
+          type: string
+        defaultTheme:
+          type: string
+          enum: [dark, light, system]
+        maintenanceMode:
+          type: boolean
+        maintenanceMessage:
+          type: ["string", "null"]
+        registrationEnabled:
+          type: boolean
+        loginEnabled:
+          type: boolean
+        tradingEnabled:
+          type: boolean
+        depositEnabled:
+          type: boolean
+        withdrawalEnabled:
+          type: boolean
+        referralEnabled:
+          type: boolean
+        kycEnabled:
+          type: boolean
+        announcementsEnabled:
+          type: boolean
+        metaTitle:
+          type: ["string", "null"]
+        metaDescription:
+          type: ["string", "null"]
+        termsUrl:
+          type: ["string", "null"]
+        privacyUrl:
+          type: ["string", "null"]
+      required:
+        - exchangeName
+        - timezone
+        - defaultLanguage
+        - defaultTheme
+        - maintenanceMode
+        - registrationEnabled
+        - loginEnabled
+        - tradingEnabled
+        - depositEnabled
+        - withdrawalEnabled
+        - referralEnabled
+        - kycEnabled
+        - announcementsEnabled
+
+    GeneralSettingsUpdate:
+      type: object
+      properties:
+        exchangeName:
+          type: string
+        exchangeLogo:
+          type: string
+        exchangeDescription:
+          type: string
+        websiteUrl:
+          type: string
+        supportEmail:
+          type: string
+        supportPhone:
+          type: string
+        timezone:
+          type: string
+        defaultLanguage:
+          type: string
+        defaultTheme:
+          type: string
+          enum: [dark, light, system]
+        maintenanceMode:
+          type: boolean
+        maintenanceMessage:
+          type: string
+        registrationEnabled:
+          type: boolean
+        loginEnabled:
+          type: boolean
+        tradingEnabled:
+          type: boolean
+        depositEnabled:
+          type: boolean
+        withdrawalEnabled:
+          type: boolean
+        referralEnabled:
+          type: boolean
+        kycEnabled:
+          type: boolean
+        announcementsEnabled:
+          type: boolean
+        metaTitle:
+          type: string
+        metaDescription:
+          type: string
+        termsUrl:
+          type: string
+        privacyUrl:
+          type: string
+
+    SecuritySettings:
+      type: object
+      properties:
+        passwordMinLength:
+          type: integer
+        requireSpecialChars:
+          type: boolean
+        requireUppercase:
+          type: boolean
+        requireLowercase:
+          type: boolean
+        requireNumbers:
+          type: boolean
+        maxLoginAttempts:
+          type: integer
+        lockDurationMinutes:
+          type: integer
+        sessionTimeoutMinutes:
+          type: integer
+        otpExpirySeconds:
+          type: integer
+        emailVerificationRequired:
+          type: boolean
+        phoneVerificationRequired:
+          type: boolean
+        twoFactorEnabled:
+          type: boolean
+      required:
+        - passwordMinLength
+        - requireSpecialChars
+        - requireUppercase
+        - requireLowercase
+        - requireNumbers
+        - maxLoginAttempts
+        - lockDurationMinutes
+        - sessionTimeoutMinutes
+        - otpExpirySeconds
+        - emailVerificationRequired
+        - phoneVerificationRequired
+        - twoFactorEnabled
+
+    SecuritySettingsUpdate:
+      type: object
+      properties:
+        passwordMinLength:
+          type: integer
+        requireSpecialChars:
+          type: boolean
+        requireUppercase:
+          type: boolean
+        requireLowercase:
+          type: boolean
+        requireNumbers:
+          type: boolean
+        maxLoginAttempts:
+          type: integer
+        lockDurationMinutes:
+          type: integer
+        sessionTimeoutMinutes:
+          type: integer
+        otpExpirySeconds:
+          type: integer
+        emailVerificationRequired:
+          type: boolean
+        phoneVerificationRequired:
+          type: boolean
+        twoFactorEnabled:
+          type: boolean
+
+    EmailSettings:
+      type: object
+      properties:
+        smtpHost:
+          type: ["string", "null"]
+        smtpPort:
+          type: integer
+        smtpUsername:
+          type: ["string", "null"]
+        encryption:
+          type: string
+          enum: [none, ssl, tls, starttls]
+        senderName:
+          type: ["string", "null"]
+        senderEmail:
+          type: ["string", "null"]
+        replyEmail:
+          type: ["string", "null"]
+        emailVerificationEnabled:
+          type: boolean
+        registrationOtpEnabled:
+          type: boolean
+        loginOtpEnabled:
+          type: boolean
+      required:
+        - smtpPort
+        - encryption
+        - emailVerificationEnabled
+        - registrationOtpEnabled
+        - loginOtpEnabled
+
+    EmailSettingsUpdate:
+      type: object
+      properties:
+        smtpHost:
+          type: string
+        smtpPort:
+          type: integer
+        smtpUsername:
+          type: string
+        smtpPassword:
+          type: string
+        encryption:
+          type: string
+          enum: [none, ssl, tls, starttls]
+        senderName:
+          type: string
+        senderEmail:
+          type: string
+        replyEmail:
+          type: string
+        emailVerificationEnabled:
+          type: boolean
+        registrationOtpEnabled:
+          type: boolean
+        loginOtpEnabled:
+          type: boolean
+
+    TestEmailInput:
+      type: object
+      required:
+        - toEmail
+      properties:
+        toEmail:
+          type: string
+          format: email
+
+    SmsSettings:
+      type: object
+      properties:
+        providerName:
+          type: ["string", "null"]
+        apiUrl:
+          type: ["string", "null"]
+        senderId:
+          type: ["string", "null"]
+        countryCode:
+          type: ["string", "null"]
+        otpLength:
+          type: integer
+        otpExpirySeconds:
+          type: integer
+        resendTimerSeconds:
+          type: integer
+        maxAttempts:
+          type: integer
+        smsEnabled:
+          type: boolean
+      required:
+        - otpLength
+        - otpExpirySeconds
+        - resendTimerSeconds
+        - maxAttempts
+        - smsEnabled
+
+    SmsSettingsUpdate:
+      type: object
+      properties:
+        providerName:
+          type: string
+        apiUrl:
+          type: string
+        apiKey:
+          type: string
+        apiSecret:
+          type: string
+        senderId:
+          type: string
+        countryCode:
+          type: string
+        otpLength:
+          type: integer
+        otpExpirySeconds:
+          type: integer
+        resendTimerSeconds:
+          type: integer
+        maxAttempts:
+          type: integer
+        smsEnabled:
+          type: boolean
+
+    TestSmsInput:
+      type: object
+      required:
+        - phone
+      properties:
+        phone:
+          type: string
+
+    ApiSettings:
+      type: object
+      properties:
+        baseUrl:
+          type: ["string", "null"]
+        apiVersion:
+          type: string
+        corsOrigins:
+          type: ["string", "null"]
+        rateLimitRequests:
+          type: integer
+        rateLimitWindowSeconds:
+          type: integer
+        accessTokenExpiryMinutes:
+          type: integer
+        refreshTokenExpiryDays:
+          type: integer
+        swaggerEnabled:
+          type: boolean
+        apiLogsEnabled:
+          type: boolean
+        ipWhitelist:
+          type: ["string", "null"]
+      required:
+        - apiVersion
+        - rateLimitRequests
+        - rateLimitWindowSeconds
+        - accessTokenExpiryMinutes
+        - refreshTokenExpiryDays
+        - swaggerEnabled
+        - apiLogsEnabled
+
+    ApiSettingsUpdate:
+      type: object
+      properties:
+        baseUrl:
+          type: string
+        corsOrigins:
+          type: string
+        rateLimitRequests:
+          type: integer
+        rateLimitWindowSeconds:
+          type: integer
+        accessTokenExpiryMinutes:
+          type: integer
+        refreshTokenExpiryDays:
+          type: integer
+        swaggerEnabled:
+          type: boolean
+        apiLogsEnabled:
+          type: boolean
+        ipWhitelist:
+          type: string
+
+    BrandingSettings:
+      type: object
+      properties:
+        appName:
+          type: string
+        logoLight:
+          type: ["string", "null"]
+        logoDark:
+          type: ["string", "null"]
+        favicon:
+          type: ["string", "null"]
+        primaryColor:
+          type: string
+        secondaryColor:
+          type: string
+        backgroundColor:
+          type: string
+        fontFamily:
+          type: ["string", "null"]
+      required:
+        - appName
+        - primaryColor
+        - secondaryColor
+        - backgroundColor
+
+    BrandingSettingsUpdate:
+      type: object
+      properties:
+        appName:
+          type: string
+        logoLight:
+          type: string
+        logoDark:
+          type: string
+        favicon:
+          type: string
+        primaryColor:
+          type: string
+        secondaryColor:
+          type: string
+        backgroundColor:
+          type: string
+        fontFamily:
+          type: string
+
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        message:
+          type: string
+        type:
+          type: string
+          enum: [info, warning, success, error, system]
+        read:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - message
+        - type
+        - read
+        - createdAt
+
+    AdminUsersResponse:
+      type: object
+      properties:
+        users:
+          type: array
+          items:
+            $ref: "#/components/schemas/User"
+        total:
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer
+      required:
+        - users
+        - total
+        - limit
+        - offset
+
+    AdminUserUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [active, banned, pending, suspended]
+        role:
+          type: string
+          enum: [user, admin, superadmin]
+        kycStatus:
+          type: string
+          enum: [none, pending, verified, rejected]
+
+    AdminDashboard:
+      type: object
+      properties:
+        totalUsers:
+          type: integer
+        newUsersToday:
+          type: integer
+        newUsersThisWeek:
+          type: integer
+        activeUsers:
+          type: integer
+        bannedUsers:
+          type: integer
+        pendingKyc:
+          type: integer
+        totalVolume24h:
+          type: string
+        systemStatus:
+          type: string
+          enum: [healthy, degraded, down]
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditLog"
+      required:
+        - totalUsers
+        - newUsersToday
+        - newUsersThisWeek
+        - activeUsers
+        - bannedUsers
+        - pendingKyc
+        - totalVolume24h
+        - systemStatus
+        - recentActivity
+
+    SystemHealth:
+      type: object
+      properties:
+        api:
+          type: string
+          enum: [up, down, degraded]
+        database:
+          type: string
+          enum: [up, down, degraded]
+        cache:
+          type: string
+          enum: [up, down, degraded]
+        marketData:
+          type: string
+          enum: [up, down, degraded]
+        uptime:
+          type: integer
+          description: Uptime in seconds
+        version:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+      required:
+        - api
+        - database
+        - cache
+        - marketData
+        - uptime
+        - version
+        - timestamp
+
+    AuditLog:
+      type: object
+      properties:
+        id:
+          type: string
+        action:
+          type: string
+        userId:
+          type: ["string", "null"]
+        userEmail:
+          type: ["string", "null"]
+        ipAddress:
+          type: ["string", "null"]
+        level:
+          type: string
+          enum: [info, warning, error]
+        details:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - action
+        - level
+        - createdAt
+
+    Announcement:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        content:
+          type: string
+        type:
+          type: string
+          enum: [info, warning, maintenance, promotion]
+        active:
+          type: boolean
+        pinned:
+          type: boolean
+        expiresAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - content
+        - type
+        - active
+        - pinned
+        - createdAt
+        - updatedAt
+
+    AnnouncementInput:
+      type: object
+      required:
+        - title
+        - content
+        - type
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        type:
+          type: string
+          enum: [info, warning, maintenance, promotion]
+        active:
+          type: boolean
+        pinned:
+          type: boolean
+        expiresAt:
+          type: string
+          format: date-time
+
+    AnnouncementUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        type:
+          type: string
+          enum: [info, warning, maintenance, promotion]
+        active:
+          type: boolean
+        pinned:
+          type: boolean
+        expiresAt:
+          type: string
+          format: date-time
