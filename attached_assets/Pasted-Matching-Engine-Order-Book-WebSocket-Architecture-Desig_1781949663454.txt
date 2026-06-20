@@ -1,0 +1,633 @@
+Matching Engine, Order Book & WebSocket Architecture (Design Only)
+
+Continue the existing Zebvix Exchange project.
+
+Do NOT implement fake liquidity, fake trades, fabricated order book entries, wash trading, or artificial market activity.
+
+Design a production-ready matching engine architecture that works only with real user orders and can scale to millions of orders.
+
+Goal
+
+Design an enterprise-grade matching engine similar in architecture to major cryptocurrency exchanges.
+
+This phase focuses only on:
+
+Matching Engine Architecture
+Order Book Engine
+WebSocket Infrastructure
+Event System
+Market Data
+Heartbeat
+Synchronization
+Sequence Numbers
+Recovery Mechanism
+Performance
+
+No blockchain.
+
+No futures.
+
+No AI.
+
+No P2P.
+
+No staking.
+
+No payments.
+
+Architecture
+
+User
+
+↓
+
+API Gateway
+
+↓
+
+Authentication
+
+↓
+
+Risk Engine
+
+↓
+
+Order Validation
+
+↓
+
+Matching Engine
+
+↓
+
+Order Book Engine
+
+↓
+
+Trade Engine
+
+↓
+
+Settlement Queue
+
+↓
+
+Wallet Service (Placeholder)
+
+↓
+
+PostgreSQL
+
+↓
+
+Redis
+
+↓
+
+WebSocket Gateway
+
+↓
+
+Connected Clients
+
+Matching Engine
+
+Implement architecture for:
+
+Price-Time Priority (FIFO)
+
+Limit Orders
+
+Market Orders
+
+Partial Fill
+
+Full Fill
+
+Cancel Order
+
+Modify Order
+
+Reduce Only Placeholder
+
+Stop Orders Placeholder
+
+Post Only Placeholder
+
+IOC Placeholder
+
+FOK Placeholder
+
+Good Till Cancel
+
+No fake matching.
+
+Only real user orders.
+
+Order Book
+
+Maintain an in-memory order book.
+
+Separate:
+
+Bids
+
+Asks
+
+Best Bid
+
+Best Ask
+
+Spread
+
+Depth Levels
+
+Volume
+
+Support multiple trading pairs.
+
+BTCUSDT
+
+ETHUSDT
+
+BNBUSDT
+
+Future-ready architecture.
+
+Order Book Data Structures
+
+Use optimized in-memory structures for fast inserts, deletes, and best-price lookups.
+
+Requirements:
+
+O(log n) insertion where practical
+O(log n) deletion where practical
+Fast best bid/ask retrieval
+FIFO within each price level
+Efficient aggregation by price level
+
+Persist completed orders and trades to PostgreSQL asynchronously where appropriate.
+
+Matching Logic
+
+Incoming order
+
+↓
+
+Validate
+
+↓
+
+Risk Check
+
+↓
+
+Find Match
+
+↓
+
+Execute Trade
+
+↓
+
+Update Order Book
+
+↓
+
+Broadcast Events
+
+↓
+
+Persist
+
+Everything event-driven.
+
+Never poll every second for matching.
+
+Event Types
+
+Order Created
+
+Order Updated
+
+Order Cancelled
+
+Order Filled
+
+Trade Executed
+
+Ticker Updated
+
+Order Book Updated
+
+Market Status Changed
+
+Heartbeat
+
+Snapshot
+
+Recovery
+
+Reconnect
+
+WebSocket Gateway
+
+Create dedicated WebSocket server.
+
+Channels
+
+ticker
+
+orderbook
+
+trades
+
+market
+
+user
+
+notifications
+
+orders
+
+portfolio
+
+Admin channels
+
+system
+
+health
+
+logs
+
+statistics
+
+Connection Flow
+
+Client Connect
+
+↓
+
+Authentication
+
+↓
+
+Subscribe Channels
+
+↓
+
+Receive Snapshot
+
+↓
+
+Receive Incremental Updates
+
+↓
+
+Receive Heartbeat
+
+↓
+
+Reconnect Automatically
+
+Heartbeat
+
+Heartbeat exists only for:
+
+Connection Health
+
+State Synchronization
+
+Sequence Validation
+
+Latency Measurement
+
+Heartbeat must NEVER generate fake trades, fake orders, or fake liquidity.
+
+Recommended interval:
+
+1–5 seconds (configurable).
+
+Heartbeat Example
+
+{
+"type":"heartbeat",
+"symbol":"BTCUSDT",
+"sequence":1258451,
+"serverTime":1700000000000,
+"bestBid":"102000.50",
+"bestAsk":"102001.00",
+"lastPrice":"102000.80",
+"checksum":"generated_checksum"
+}
+
+If no market changes occur between heartbeats, send only synchronization metadata and current market state. Do not fabricate updates.
+
+Incremental Updates
+
+Whenever the order book changes:
+
+Send only changed price levels.
+
+Example:
+
+{
+"type":"orderbook_update",
+"sequence":1258452,
+"symbol":"BTCUSDT",
+"bids":[
+["102000.75","1.25"]
+],
+"asks":[]
+}
+
+Never resend the full book unless requested.
+
+Snapshot
+
+When a client connects:
+
+Return:
+
+Top bids
+
+Top asks
+
+Sequence Number
+
+Server Time
+
+Checksum
+
+Then continue with incremental updates.
+
+Sequence Numbers
+
+Every event must contain:
+
+Sequence Number
+
+Server Timestamp
+
+Market
+
+Event Type
+
+Example
+
+1258401
+
+1258402
+
+1258403
+
+Client validates sequence continuity.
+
+Recovery
+
+If sequence mismatch occurs:
+
+Client requests latest snapshot.
+
+Server returns:
+
+Current Order Book
+
+Latest Sequence
+
+Checksum
+
+Continue streaming.
+
+Checksum
+
+Generate checksum for each order book state.
+
+Client validates checksum.
+
+If mismatch:
+
+Reconnect automatically.
+
+Reload snapshot.
+
+Ticker Engine
+
+Broadcast
+
+Last Price
+
+24h High
+
+24h Low
+
+24h Volume
+
+Price Change
+
+Price Change %
+
+Best Bid
+
+Best Ask
+
+Updated only when real market data changes.
+
+Trades Channel
+
+Broadcast only real executed trades.
+
+Include
+
+Trade ID
+
+Price
+
+Quantity
+
+Buyer Side
+
+Seller Side
+
+Timestamp
+
+No synthetic trades.
+
+Market Statistics
+
+Maintain
+
+Open
+
+High
+
+Low
+
+Close
+
+Volume
+
+VWAP Placeholder
+
+24 Hour Statistics
+
+Performance
+
+Low latency
+
+Memory optimized
+
+Minimal allocations
+
+Efficient serialization
+
+Horizontal scaling ready
+
+Non-blocking architecture
+
+Redis
+
+Use Redis for:
+
+Session Cache
+
+Rate Limiting
+
+WebSocket Presence
+
+Temporary Market Cache
+
+Pub/Sub
+
+Distributed Events
+
+Do not use Redis as the source of truth for completed trades.
+
+PostgreSQL
+
+Persist
+
+Orders
+
+Trades
+
+Executions
+
+Audit Logs
+
+User Activity
+
+Trade History
+
+Ledger Placeholder
+
+Logging
+
+Log:
+
+Connection
+
+Disconnect
+
+Reconnect
+
+Order Events
+
+Trade Events
+
+Sequence Errors
+
+Checksum Errors
+
+System Errors
+
+Performance Metrics
+
+Monitoring
+
+Track
+
+Matching Latency
+
+API Latency
+
+WebSocket Latency
+
+Memory Usage
+
+CPU Usage
+
+Queue Length
+
+Connected Clients
+
+Messages Per Second
+
+Orders Per Second
+
+Trades Per Second
+
+Scalability
+
+Architecture should support:
+
+Millions of users
+
+Millions of open orders
+
+High throughput
+
+Horizontal WebSocket scaling
+
+Future market expansion
+
+Future matching engine clustering
+
+Security
+
+JWT Authentication
+
+Rate Limiting
+
+Input Validation
+
+Permission Checks
+
+Replay Protection
+
+Secure WebSockets
+
+Origin Validation
+
+Future Ready Placeholders
+
+Margin
+
+Futures
+
+P2P
+
+Copy Trading
+
+AI Trading
+
+Earn
+
+Launchpad
+
+Options
+
+Cross Margin
+
+Without requiring major architectural changes.
+
+Final Objective
+
+Design a production-ready, event-driven exchange architecture where:
+
+The order book reflects only genuine submitted orders.
+Trades are generated only by successful order matches.
+Heartbeats maintain synchronization and connection health, not market activity.
+WebSocket streams remain efficient using snapshots, incremental updates, sequence numbers, and checksums.
+The codebase is modular, scalable, maintainable, and ready for future enterprise expansion.
