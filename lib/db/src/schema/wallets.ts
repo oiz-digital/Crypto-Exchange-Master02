@@ -1,4 +1,4 @@
-import { pgTable, text, boolean, timestamp, uuid, doublePrecision, index } from "drizzle-orm/pg-core";
+import { pgTable, text, boolean, timestamp, uuid, doublePrecision, index, uniqueIndex } from "drizzle-orm/pg-core";
 import { usersTable } from "./users";
 
 // Wallet types across the exchange
@@ -15,7 +15,7 @@ export const walletsTable = pgTable("wallets", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 }, (t) => [
   index("wallets_user_id_idx").on(t.userId),
-  index("wallets_user_symbol_type_idx").on(t.userId, t.symbol, t.walletType),
+  uniqueIndex("wallets_user_symbol_type_uniq").on(t.userId, t.symbol, t.walletType),
 ]);
 
 // Transaction types

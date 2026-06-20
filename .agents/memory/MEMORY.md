@@ -1,0 +1,3 @@
+- [Matching engine architecture](matching-engine-arch.md) — in-memory lib, event-driven, never use zod/v4 directly in api-server routes
+- [Express 5 req.params typing](express5-params.md) — req.params values are string | string[]; always use String(req.params["x"])
+- [tsconfig types node](tsconfig-node-types.md) — tsconfig.base.json has "types":[] so any lib using node builtins must add "types":["node"] in its own tsconfig

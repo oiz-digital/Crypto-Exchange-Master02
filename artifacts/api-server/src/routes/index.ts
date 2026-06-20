@@ -10,6 +10,7 @@ import announcementsRouter from "./announcements.js";
 import coinsRouter from "./coins.js";
 import walletsRouter from "./wallets.js";
 import queueRouter from "./queue.js";
+import ordersRouter from "./orders.js";
 
 const router: IRouter = Router();
 
@@ -24,5 +25,6 @@ router.use(announcementsRouter);
 router.use(coinsRouter);
 router.use(walletsRouter);
 router.use(queueRouter);
+router.use(ordersRouter);
 
 export default router;

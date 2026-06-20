@@ -6,3 +6,5 @@ export * from "./announcements";
 export * from "./coins";
 export * from "./trading_pairs";
 export * from "./wallets";
+export * from "./orders";
+export * from "./trades";
